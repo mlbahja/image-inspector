@@ -1,6 +1,8 @@
 import argparse
 from modules.utils import validate_image
 from modules.metadata import extract_metadata
+from modules.output import save_output
+
 def parse_arguments():
     parser = argparse.ArgumentParser(
         prog="image-inspector",
@@ -41,13 +43,19 @@ def main():
 
     try:
         validate_image(args.image)
-        extract_metadata(args.image)
-        print("Image is valid!")
+        metadata =   extract_metadata(args.image)
+        
+        if metadata:
+         for key, value in metadata.items():
+          print(f"{key}: {value}")
+        if args.output:
+                save_output(metadata, args.output)
+    
     except Exception as e:
         print(f" {e}")
         return
 
-    print("Metadata:", args.metadata)
+    
     print("Steganography:", args.steganography)
     print("Output:", args.output)
     print("Image:", args.image)

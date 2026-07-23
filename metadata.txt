@@ -1,0 +1,11 @@
+GPSInfo: 912
+ResolutionUnit: 2
+ExifOffset: 244
+Make: NIKON CORPORATION
+Model: NIKON D3200
+Software: Adobe Photoshop CS4 Macintosh
+Orientation: 1
+DateTime: 2015:12:15 17:47:28
+YCbCrPositioning: 2
+XResolution: 300.0
+YResolution: 300.0
