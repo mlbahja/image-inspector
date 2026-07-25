@@ -17,24 +17,36 @@ def extract_metadata(image_path):
     metadata = {}
 
     try:
-        # Open the image
+        # Open image
         image = Image.open(image_path)
 
         # Read EXIF data
         exif_data = image.getexif()
 
-        # If there is no EXIF metadata
+        # No metadata found
         if not exif_data:
             return metadata
 
-        # Extract GPS information
+        # ==========================
+        # GPS Extraction
+        # ==========================
         gps = extract_gps(exif_data)
-        if gps:
-            metadata["GPS"] = gps
 
-        # Convert EXIF tag IDs to readable names
+        if gps:
+            metadata["Latitude"] = gps["Latitude"]
+            metadata["Longitude"] = gps["Longitude"]
+
+        # ==========================
+        # EXIF Metadata Extraction
+        # ==========================
         for tag_id, value in exif_data.items():
+
             tag_name = TAGS.get(tag_id, tag_id)
+
+            # Skip raw GPS pointer value (ex: GPSInfo: 373)
+            if tag_name == "GPSInfo":
+                continue
+
             metadata[tag_name] = value
 
         return metadata

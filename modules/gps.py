@@ -3,31 +3,85 @@ from PIL.ExifTags import GPSTAGS
 
 def extract_gps(exif_data):
     """
-    Extract GPS information from EXIF data.
-
-    Args:
-        exif_data: EXIF dictionary returned by image.getexif()
-
-    Returns:
-        dict | None: GPS data if found, otherwise None.
+    Extract GPS coordinates from EXIF data.
     """
 
-    gps_tag = None
+    try:
+        gps_info = exif_data.get_ifd(34853)
 
-    # Find the GPSInfo tag
-    for tag_id, value in exif_data.items():
-        if GPSTAGS.get(tag_id) == "GPSInfo":
-            gps_tag = value
-            break
-
-    if gps_tag is None:
+    except KeyError:
         return None
+
 
     gps_data = {}
 
-    # Convert GPS tag numbers to readable names
-    for key, value in gps_tag.items():
-        name = GPSTAGS.get(key, key)
-        gps_data[name] = value
+    for key, value in gps_info.items():
+        gps_data[GPSTAGS.get(key, key)] = value
 
-    return gps_data
+
+    required = (
+        "GPSLatitude",
+        "GPSLatitudeRef",
+        "GPSLongitude",
+        "GPSLongitudeRef",
+    )
+
+
+    if not all(tag in gps_data for tag in required):
+        return None
+
+
+    latitude = convert_to_degrees(
+        gps_data["GPSLatitude"]
+    )
+
+    longitude = convert_to_degrees(
+        gps_data["GPSLongitude"]
+    )
+
+
+    # Ignore invalid GPS coordinates
+    if latitude is None or longitude is None:
+        return None
+
+
+    if gps_data["GPSLatitudeRef"] == "S":
+        latitude = -latitude
+
+
+    if gps_data["GPSLongitudeRef"] == "W":
+        longitude = -longitude
+
+
+    return {
+        "Latitude": latitude,
+        "Longitude": longitude
+    }
+
+
+
+def convert_to_degrees(value):
+    """
+    Convert GPS coordinates from DMS format
+    to decimal degrees.
+    """
+
+    try:
+        degrees = float(value[0])
+        minutes = float(value[1])
+        seconds = float(value[2])
+
+    except (ValueError, TypeError):
+        return None
+
+
+    # Check for invalid EXIF values
+    if (
+        degrees != degrees or
+        minutes != minutes or
+        seconds != seconds
+    ):
+        return None
+
+
+    return degrees + (minutes / 60) + (seconds / 3600)
